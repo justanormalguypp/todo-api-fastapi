@@ -4,16 +4,13 @@ from pydantic import BaseModel
 
 app = FastAPI()
 
-# نام فایل دیتابیس SQLite
 DB_NAME = "todos.db"
 
-# تابع اتصال به دیتابیس
 def get_connection():
     conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row  # برای اینکه خروجی‌ها مثل دیکشنری باشن
+    conn.row_factory = sqlite3.Row  
     return conn
 
-# ساخت جدول todos در صورت نبودن
 def init_db():
     conn = get_connection()
     conn.execute("""
@@ -26,10 +23,10 @@ def init_db():
     conn.commit()
     conn.close()
 
-# هنگام استارت برنامه، جدول رو بساز
+
 init_db()
 
-# کلاس ورودی برای ساخت/ویرایش تسک (Pydantic)
+
 class TodoCreate(BaseModel):
     title: str
 
@@ -37,7 +34,6 @@ class TodoUpdate(BaseModel):
     title: str
     done: bool
 
-# ۱. گرفتن همه‌ی کارها (Read)
 @app.get("/todos")
 def get_todos():
     conn = get_connection()
@@ -45,7 +41,7 @@ def get_todos():
     conn.close()
     return [dict(row) for row in rows]
 
-# ۲. اضافه کردن کار جدید (Create)
+
 @app.post("/todos", status_code=201)
 def create_todo(todo: TodoCreate):
     conn = get_connection()
@@ -58,7 +54,6 @@ def create_todo(todo: TodoCreate):
     conn.close()
     return {"id": new_id, "title": todo.title, "done": False}
 
-# ۳. ویرایش کار (Update)
 @app.put("/todos/{todo_id}")
 def update_todo(todo_id: int, todo: TodoUpdate):
     conn = get_connection()
@@ -72,7 +67,6 @@ def update_todo(todo_id: int, todo: TodoUpdate):
         raise HTTPException(status_code=404, detail="Todo not found")
     return {"id": todo_id, "title": todo.title, "done": todo.done}
 
-# ۴. حذف کار (Delete)
 @app.delete("/todos/{todo_id}")
 def delete_todo(todo_id: int):
     conn = get_connection()
